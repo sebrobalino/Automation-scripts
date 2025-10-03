@@ -2,7 +2,7 @@ import fitz  # PyMuPDF
 import os
 import sys
 
-def add_frame(input_pdf_path, left=15, right=15, top=15, bottom=15, thickness = 3):
+def add_border(input_pdf_path, left=15, right=15, top=15, bottom=15, thickness=10):
     try:
         doc = fitz.open(input_pdf_path) #open pdf
 
@@ -25,14 +25,14 @@ def add_frame(input_pdf_path, left=15, right=15, top=15, bottom=15, thickness = 
             doc.close() #close pdf
 
 def main():
-    if len(sys.argv) != 2:
+    if len(sys.argv) != 2:  # if incorrect number of arguments
         print("Usage: python pdf_borders.py <path_to_pdf>")
         sys.exit(1)
 
-    input_pdf = sys.argv[1]
+    input_pdf = sys.argv[1]  # if correct number of arguments, 2nd argument is input path
 
     try:
-        add_frame(input_pdf)
+        add_border(input_pdf)  # adding border
     except Exception as e:
         print(f"Error: {e}")
         sys.exit(1)
