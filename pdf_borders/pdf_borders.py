@@ -1,4 +1,4 @@
-import fitz  # PyMuPDF
+import fitz  # type: ignore # PyMuPDF
 import os
 import sys
 import argparse
