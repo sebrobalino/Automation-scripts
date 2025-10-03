@@ -1,47 +1,40 @@
-import fitz  # type: ignore # PyMuPDF
+import fitz  # PyMuPDF
 import os
 import sys
-import argparse
 
 def add_frame(input_pdf_path, left=15, right=15, top=15, bottom=15, thickness = 3):
     try:
-        doc = fitz.open(input_pdf_path)
-    
+        doc = fitz.open(input_pdf_path) #open pdf
+
+        # uses default values to calculate border rectangle and draw on each page
         for page in doc:
             page_rect = page.rect
-            frame_rect = fitz.Rect(page_rect.x0 + left, page_rect.y0 + top, page_rect.x1 - right, page_rect.y1 - bottom)
+            border_rect = fitz.Rect(page_rect.x0 + left, page_rect.y0 + top, page_rect.x1 - right, page_rect.y1 - bottom)
 
-            page.draw_rect(frame_rect, width=thickness)
+            page.draw_rect(border_rect, width=thickness)
         
+        # splits input path, builds new output path, saves new output pdf
         base, _ = os.path.splitext(input_pdf_path)
         output_pdf_path = f"{base}_framed.pdf"
         doc.save(output_pdf_path)
 
-    except UnicodeDecodeError:
-        print("Error: Input file path contains encoding issue. Please check the file path and try again. (File path must be UTF-8 encoded)")
     except Exception as e:
         print(f"An error occurred: {e}")
     finally:
         if 'doc' in locals():
-            doc.close()
+            doc.close() #close pdf
 
 def main():
-    parser = argparse.ArgumentParser(description = ("add rectangle frame to each page of a PDF document. \n"
-    "Flags: --1 (left), --r (right), --t (top), --b (bottom), --th (thickness)"), formatter_class=argparse.RawTextHelpFormatter)
+    if len(sys.argv) != 2:
+        print("Usage: python pdf_borders.py <path_to_pdf>")
+        sys.exit(1)
 
-    parser.add_argument("input_pdf", help="Path to the input PDF file")
-    parser.add_argument("--l", type=int, default=15, help="Left margin")
-    parser.add_argument("--r", type=int, default=15, help="Right margin")
-    parser.add_argument("--t", type=int, default=15, help="Top margin")
-    parser.add_argument("--b", type=int, default=15, help="Bottom margin")
-    parser.add_argument("--th", type=int, default=3, help="Frame thickness")
+    input_pdf = sys.argv[1]
 
     try:
-        args = parser.parse_args()
-        add_frame(args.input_pdf, left=args.l, right=args.r, top=args.t, bottom=args.b, thickness=args.th)
+        add_frame(input_pdf)
     except Exception as e:
-        print(f"Error: {e}\n")
-        parser.print_usage()
+        print(f"Error: {e}")
         sys.exit(1)
 
 if __name__ == "__main__":
